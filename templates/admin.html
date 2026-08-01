@@ -1,0 +1,25 @@
+<h2>Admin Dashboard</h2>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Patient</th>
+        <th>Hospital</th>
+        <th>Bed Type</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Date</th>
+    </tr>
+
+    {% for b in bookings %}
+    <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.patient_name }}</td>
+        <td>{{ b.hospital.name }}</td>
+        <td>{{ b.bed_type }}</td>
+        <td>{{ b.phone }}</td>
+        <td>{{ b.status }}</td>
+        <td>{{ b.created_at }}</td>
+    </tr>
+    {% endfor %}
+</table>

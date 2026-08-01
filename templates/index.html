@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Emergency Medical Service — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge">
+            <span class="live-dot"></span> LIVE AVAILABILITY TRACKING
+        </div>
+        <h1>Smart <span class="highlight">Emergency</span><br>Medical Service</h1>
+        <p>Find available beds and doctors in real-time. Book emergency beds instantly and locate the nearest hospital to you.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('book') }}" class="btn-primary-custom">
+                <i class="bi bi-hospital"></i> Book a Bed Now
+            </a>
+            <a href="{{ url_for('nearest') }}" class="btn-outline-custom">
+                <i class="bi bi-geo-alt"></i> Find Nearest Hospital
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon beds"><i class="bi bi-bed"></i></div>
+            <div class="stat-number" id="stat-beds">{{ available_beds }}</div>
+            <div class="stat-label">Beds Available Now</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon doctors"><i class="bi bi-person-badge"></i></div>
+            <div class="stat-number" id="stat-doctors">{{ available_doctors }}</div>
+            <div class="stat-label">Doctors On Duty</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon hospitals"><i class="bi bi-building"></i></div>
+            <div class="stat-number">{{ hospitals|length }}</div>
+            <div class="stat-label">Partner Hospitals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bookings"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-number">{{ recent_bookings|length }}</div>
+            <div class="stat-label">Recent Bookings</div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h2 class="section-title">Hospital Availability</h2>
+            <p class="section-subtitle mb-0">Real-time bed and doctor status across all partner hospitals</p>
+        </div>
+        <a href="{{ url_for('hospitals') }}" class="btn-outline-custom btn-sm" style="padding: 0.5rem 1rem;">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for hospital in hospitals %}
+        <div class="col-md-6 col-lg-4">
+            <div class="hospital-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="hospital-name">{{ hospital.name }}</div>
+                        <div class="hospital-location">
+                            <i class="bi bi-geo-alt"></i> {{ hospital.city }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1 flex-column align-items-end">
+                        {% if hospital.is_24x7 %}
+                        <span class="badge-24x7">24x7</span>
+                        {% endif %}
+                        <span class="rating"><i class="bi bi-star-fill"></i> {{ hospital.rating }}</span>
+                    </div>
+                </div>
+
+                <div class="availability-bar">
+                    <div class="availability-label">
+                        <span>General Beds</span>
+                        <span>{{ hospital.available_beds }}/{{ hospital.total_beds }}</span>
+                    </div>
+                    <div class="progress-custom">
+                        <div class="progress-fill beds" style="width: {{ (hospital.available_beds / hospital.total_beds * 100)|int }}%"></div>
+                    </div>
+                </div>
+
+                <div class="availability-bar">
+                    <div class="availability-label">
+                        <span>ICU Beds</span>
+                        <span>{{ hospital.available_icu }}/{{ hospital.icu_beds }}</span>
+                    </div>
+                    <div class="progress-custom">
+                        <div class="progress-fill icu" style="width: {{ (hospital.available_icu / hospital.icu_beds * 100)|int if hospital.icu_beds else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="availability-bar">
+                    <div class="availability-label">
+                        <span>Doctors Available</span>
+                        <span>{{ hospital.doctors|selectattr('is_available')|list|length }}/{{ hospital.doctors|length }}</span>
+                    </div>
+                    <div class="progress-custom">
+                        {% set avail_docs = hospital.doctors|selectattr('is_available')|list|length %}
+                        {% set total_docs = hospital.doctors|length %}
+                        <div class="progress-fill doctors" style="width: {{ (avail_docs / total_docs * 100)|int if total_docs else 0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="{{ url_for('book', hospital_id=hospital.id) }}" class="btn-sm-custom btn-book">
+                        <i class="bi bi-plus-circle"></i> Book Bed
+                    </a>
+                    <a href="{{ url_for('hospital_detail', hospital_id=hospital.id) }}" class="btn-sm-custom btn-view">
+                        Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
